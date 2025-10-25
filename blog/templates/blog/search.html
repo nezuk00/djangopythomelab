@@ -1,0 +1,52 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Поиск - My Blog{% endblock %}
+
+{% block content %}
+{% if query %}
+    <h2>Результаты поиска для "{{ query }}":</h2>
+    <p>Найдено постов: {{ posts.paginator.count }}</p>
+{% else %}
+    <h2>Все опубликованные посты</h2>
+{% endif %}
+
+{% for post in posts %}
+    <div style="border: 1px solid #ddd; margin: 15px 0; padding: 15px;">
+        <h3><a href="{% url 'post_detail' pk=post.pk %}">{{ post.title }}</a></h3>
+        <div style="color: #666; font-size: 0.9em;">
+            Автор: {{ post.author.username }} |
+            Категория: {{ post.category.name }} |
+            Опубликовано: {{ post.published_date|date:"d.m.Y H:i" }} |
+            Комментарии: {{ post.comments.count }}
+        </div>
+        <p>{{ post.content|truncatewords:50 }}</p>
+        {% if post.image %}
+            <img src="{{ post.image.url }}" alt="{{ post.title }}" style="max-width: 200px;">
+        {% endif %}
+        <div>
+            <a href="{% url 'post_detail' pk=post.pk %}">Читать далее →</a>
+        </div>
+    </div>
+{% empty %}
+    <p>{% if query %}Посты не найдены.{% else %}Пока нет опубликованных постов.{% endif %}</p>
+{% endfor %}
+
+<!-- Пагинация для поиска -->
+<div class="pagination" style="text-align: center; margin: 20px 0;">
+    <span class="step-links">
+        {% if posts.has_previous %}
+            <a href="?q={{ query }}&page=1">&laquo; первая</a>
+            <a href="?q={{ query }}&page={{ posts.previous_page_number }}">предыдущая</a>
+        {% endif %}
+
+        <span class="current">
+            Страница {{ posts.number }} из {{ posts.paginator.num_pages }}
+        </span>
+
+        {% if posts.has_next %}
+            <a href="?q={{ query }}&page={{ posts.next_page_number }}">следующая</a>
+            <a href="?q={{ query }}&page={{ posts.paginator.num_pages }}">последняя &raquo;</a>
+        {% endif %}
+    </span>
+</div>
+{% endblock %}
